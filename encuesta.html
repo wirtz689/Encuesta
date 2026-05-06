@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta — Tienda de Ropa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark:   #14532d;
+    --green-mid:    #16a34a;
+    --green-light:  #4ade80;
+    --green-pale:   #dcfce7;
+    --green-bg:     #f0fdf4;
+    --accent:       #86efac;
+    --text-dark:    #052e16;
+    --text-mid:     #166534;
+    --text-muted:   #4b7a5a;
+    --white:        #ffffff;
+    --card-border:  #bbf7d0;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--green-bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(74,222,128,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 80%, rgba(22,163,74,0.12) 0%, transparent 55%);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  /* ── HEADER ── */
+  .survey-header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 60%, #22c55e 100%);
+    border-radius: 24px 24px 0 0;
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .survey-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .header-icon {
+    width: 72px; height: 72px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 32px;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .survey-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: white;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+  .survey-header p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 99px;
+    height: 5px;
+    margin-top: 1.5rem;
+  }
+  .progress-fill {
+    background: var(--green-light);
+    border-radius: 99px;
+    height: 5px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-text {
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  /* ── BODY CARD ── */
+  .survey-body {
+    background: var(--white);
+    border: 1px solid var(--card-border);
+    border-top: none;
+    border-radius: 0 0 24px 24px;
+    padding: 2rem;
+  }
+
+  /* ── QUESTION ── */
+  .q-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--green-mid);
+    background: var(--green-pale);
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--text-dark);
+    margin-bottom: 1.4rem;
+    line-height: 1.4;
+  }
+
+  /* ── OPTIONS ── */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.8rem;
+  }
+  .options-grid.single { grid-template-columns: 1fr; }
+
+  .opt-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    background: var(--green-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+    text-align: left;
+    transition: all 0.18s ease;
+    font-weight: 400;
+  }
+  .opt-btn:hover {
+    background: var(--green-pale);
+    border-color: var(--green-mid);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(22,163,74,0.12);
+  }
+  .opt-btn.selected {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    color: white;
+    box-shadow: 0 4px 16px rgba(20,83,45,0.25);
+  }
+  .opt-btn .opt-emoji { font-size: 20px; flex-shrink: 0; }
+
+  /* ── SCALE ── */
+  .scale-wrap {
+    display: flex; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .scale-btn {
+    flex: 1; padding: 12px 4px;
+    text-align: center;
+    background: var(--green-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-muted);
+    transition: all 0.18s ease;
+  }
+  .scale-btn:hover { background: var(--green-pale); border-color: var(--green-mid); }
+  .scale-btn.selected {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    color: white;
+    box-shadow: 0 4px 14px rgba(20,83,45,0.25);
+  }
+  .scale-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted);
+    margin-bottom: 1.8rem;
+  }
+
+  .star-wrap {
+    display: flex; gap: 4px; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .star-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 48px; line-height: 1;
+    color: #d1fae5;
+    transition: color 0.12s ease, transform 0.12s ease;
+    padding: 0 2px;
+  }
+  .star-btn.hover { color: var(--green-light); transform: scale(1.18); }
+  .star-btn.lit { color: var(--green-mid); }
+  .star-btn.lit.hover { color: var(--green-light); transform: scale(1.18); }
+
+  /* ── NAV ── */
+  .nav-row { display: flex; gap: 10px; }
+  .btn-back {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    border: 1.5px solid var(--card-border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .btn-back:hover:not(:disabled) { background: var(--green-pale); border-color: var(--green-mid); }
+  .btn-back:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-next {
+    flex: 1; height: 48px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: 0 4px 16px rgba(22,163,74,0.3);
+  }
+  .btn-next:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(22,163,74,0.35); }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; transform: none; }
+
+  /* ── RESULTS ── */
+  #results-view { display: none; }
+
+  .results-header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 60%, #22c55e 100%);
+    border-radius: 24px 24px 0 0;
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .results-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .results-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: white;
+    margin-bottom: 6px;
+  }
+  .results-header p { font-size: 14px; color: rgba(255,255,255,0.8); }
+
+  .results-body {
+    background: var(--white);
+    border: 1px solid var(--card-border);
+    border-top: none;
+    border-radius: 0 0 24px 24px;
+    padding: 2rem;
+  }
+
+  .summary-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 2rem;
+  }
+  .summary-card {
+    background: var(--green-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .summary-card .s-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    color: var(--green-dark);
+  }
+  .summary-card .s-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .chart-block { margin-bottom: 1.8rem; }
+  .chart-block-title {
+    font-size: 13px; font-weight: 500;
+    color: var(--text-mid);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 12px; color: var(--text-muted); min-width: 130px; flex-shrink: 0; line-height: 1.3; }
+  .bar-track { flex: 1; background: var(--green-bg); border-radius: 99px; height: 22px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 0.9s cubic-bezier(.25,.8,.25,1);
+    display: flex; align-items: center; padding-left: 8px;
+    min-width: 32px;
+  }
+  .bar-fill span { font-size: 11px; color: white; font-weight: 500; }
+  .bar-count { font-size: 12px; color: var(--text-muted); min-width: 24px; text-align: right; }
+
+  .divider { border: none; border-top: 1px solid var(--card-border); margin: 1.5rem 0; }
+
+  .canvas-wrap { position: relative; width: 100%; height: 220px; margin-top: 10px; }
+
+  .btn-restart {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    border: none; border-radius: 14px;
+    color: white; font-size: 15px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(22,163,74,0.3);
+    transition: all 0.18s;
+    margin-top: 0.5rem;
+  }
+  .btn-restart:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-ver-encuestas {
+    width: 100%; padding: 12px;
+    background: var(--white);
+    border: 1.5px solid var(--green-mid);
+    border-radius: 14px;
+    color: var(--green-dark);
+    font-size: 14px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.18s;
+  }
+  .btn-ver-encuestas:hover { background: var(--green-pale); transform: translateY(-1px); }
+
+  /* ── HISTORIAL ── */
+  .historial-header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    border-radius: 20px 20px 0 0;
+    padding: 1.5rem 2rem;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .historial-body {
+    background: var(--white);
+    border: 1px solid var(--card-border);
+    border-top: none;
+    border-radius: 0 0 20px 20px;
+    padding: 1.5rem;
+  }
+  .persona-card {
+    background: var(--green-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .persona-card:hover { border-color: var(--green-mid); box-shadow: 0 3px 10px rgba(22,163,74,0.12); transform: translateY(-1px); }
+  .persona-card.open { border-color: var(--green-mid); }
+  .persona-header { display: flex; align-items: center; gap: 12px; }
+  .persona-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0; color: white; font-weight: 500;
+    font-family: 'Playfair Display', serif;
+  }
+  .persona-nombre { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--text-dark); }
+  .persona-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .persona-toggle { margin-left: auto; font-size: 18px; color: var(--text-muted); transition: transform 0.2s; }
+  .persona-card.open .persona-toggle { transform: rotate(180deg); }
+  .persona-detalle {
+    display: none;
+    border-top: 1px solid var(--card-border);
+    margin-top: 10px; padding-top: 10px;
+  }
+  .persona-card.open .persona-detalle { display: block; }
+  .detalle-item { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 13px; border-bottom: 1px dashed var(--card-border); }
+  .detalle-item:last-child { border-bottom: none; }
+  .detalle-label { color: var(--text-muted); }
+  .detalle-val { color: var(--text-dark); font-weight: 500; text-align: right; max-width: 55%; }
+  .stars-display { color: var(--green-mid); font-size: 16px; letter-spacing: 1px; }
+  .empty-historial { text-align: center; padding: 2rem 1rem; color: var(--text-muted); font-size: 14px; }
+  .btn-cerrar-historial {
+    width: 100%; padding: 11px;
+    background: transparent; border: 1.5px solid var(--card-border);
+    border-radius: 12px; cursor: pointer;
+    font-size: 14px; color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 6px; transition: all 0.15s;
+  }
+  .btn-cerrar-historial:hover { background: var(--green-bg); border-color: var(--green-mid); }
+
+  /* ── CONTACTO ── */
+  .contact-section {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--card-border);
+    padding-top: 1.5rem;
+    text-align: center;
+  }
+  .contact-section .contact-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+  }
+  .contact-info {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 1.2rem;
+  }
+  .contact-item {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 14px; color: var(--text-mid);
+    background: var(--green-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .contact-item .ci-icon { font-size: 18px; flex-shrink: 0; }
+  .contact-item a { color: var(--text-mid); text-decoration: none; }
+  .contact-item a:hover { text-decoration: underline; color: var(--green-dark); }
+  .social-row {
+    display: flex; justify-content: center; gap: 12px;
+    flex-wrap: wrap;
+  }
+  .social-btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 16px;
+    border-radius: 99px;
+    border: 1.5px solid var(--card-border);
+    background: var(--white);
+    font-size: 13px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .social-btn:hover { background: var(--green-pale); border-color: var(--green-mid); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(22,163,74,0.15); }
+  .social-btn .s-icon { font-size: 18px; }
+
+  .text-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+    background: var(--green-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 14px;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    margin-bottom: 1.8rem;
+  }
+  .text-input:focus {
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 3px rgba(22,163,74,0.12);
+  }
+  .text-input::placeholder { color: #a7c4b0; }
+
+  /* Animación de entrada */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .question-card { animation: fadeUp 0.3s ease; }
+  .results-body  { animation: fadeUp 0.4s ease; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ENCUESTA -->
+  <div id="survey-view">
+    <div class="survey-header">
+      <div class="header-icon">👕</div>
+      <h1>Encuesta</h1>
+      <p>¡Ayúdanos a vestirte mejor! Solo toma 2 minutos.</p>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progress-fill" style="width:11.1%"></div>
+      </div>
+      <div class="progress-text" id="progress-text">Pregunta 1 de 9</div>
+    </div>
+    <div class="survey-body">
+      <div id="question-container" class="question-card"></div>
+      <div class="nav-row">
+        <button class="btn-back" id="btn-back" onclick="goBack()" disabled title="Regresar">&#8592;</button>
+        <button class="btn-next" id="btn-next" onclick="goNext()" disabled>Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div id="results-view">
+    <div class="results-header">
+      <div class="header-icon">📊</div>
+      <h2>Resultados</h2>
+      <p id="total-label">0 respuestas registradas</p>
+    </div>
+    <div class="results-body">
+      <div id="results-container"></div>
+      <button class="btn-restart" onclick="restart()">↺ Responder de nuevo</button>
+      <button class="btn-ver-encuestas" onclick="toggleHistorial()">📋 Ver encuestas realizadas</button>
+
+      <div class="contact-section">
+        <div class="contact-title">¡Contáctanos!</div>
+        <div class="contact-info">
+          <div class="contact-item">
+            <span class="ci-icon">📞</span>
+            <a href="tel:+525629832831">+52 (56) 2983-2831</a>
+          </div>
+          <div class="contact-item">
+            <span class="ci-icon">✉️</span>
+            <a href="mailto:XCshop@gmail.com">XCshop@gmail.com</a>
+          </div>
+        </div>
+        <div class="social-row">
+          <a class="social-btn" href="https://instagram.com" target="_blank">
+            <span class="s-icon">📸</span> Instagram
+          </a>
+          <a class="social-btn" href="https://facebook.com" target="_blank">
+            <span class="s-icon">👍</span> Facebook
+          </a>
+          <a class="social-btn" href="https://wa.me/525629832831" target="_blank">
+            <span class="s-icon">💬</span> WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div id="historial-view" style="display:none; margin-top:1rem;">
+    <div class="historial-header">
+      <span style="font-size:24px;">📋</span>
+      <div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:20px;color:white;font-weight:600;">Encuestas realizadas</h2>
+        <p id="historial-count" style="font-size:13px;color:rgba(255,255,255,0.8);margin-top:2px;">0 personas han respondido</p>
+      </div>
+    </div>
+    <div class="historial-body">
+      <div id="historial-lista"></div>
+      <button class="btn-cerrar-historial" onclick="toggleHistorial()">✕ Cerrar</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const QUESTIONS = [
+  {
+    id: 'nombre', text: '¿Cuál es tu nombre?', type: 'text', placeholder: 'Escribe tu nombre aquí...'
+  },
+  {
+    id: 'genero', text: '¿Con qué género te identificas?', type: 'single',
+    options: [
+      { label: 'Mujer',            emoji: '👩' },
+      { label: 'Hombre',           emoji: '👨' },
+      { label: 'No binario / Otro',emoji: '🧑' },
+      { label: 'Prefiero no decir',emoji: '🔒' }
+    ]
+  },
+  {
+    id: 'edad', text: '¿En qué rango de edad estás?', type: 'single',
+    options: [
+      { label: 'Menos de 18 años', emoji: '🧒' },
+      { label: '18 – 25 años',     emoji: '🎓' },
+      { label: '26 – 35 años',     emoji: '💼' },
+      { label: '36 años o más',    emoji: '👔' }
+    ]
+  },
+  {
+    id: 'frecuencia', text: '¿Con qué frecuencia compras ropa nueva?', type: 'single',
+    options: [
+      { label: 'Cada semana',       emoji: '🛍️' },
+      { label: 'Una vez al mes',    emoji: '📅' },
+      { label: 'Cada temporada',    emoji: '🍂' },
+      { label: 'Solo cuando necesito', emoji: '🤔' }
+    ]
+  },
+  {
+    id: 'estilo', text: '¿Qué estilo de ropa prefieres?', type: 'single',
+    options: [
+      { label: 'Casual y cómodo',  emoji: '👕' },
+      { label: 'Elegante / Formal',emoji: '🤵' },
+      { label: 'Deportivo',        emoji: '🏃' },
+      { label: 'Urbano / Streetwear', emoji: '🧢' }
+    ]
+  },
+  {
+    id: 'presupuesto', text: '¿Cuánto gastas en promedio por prenda?', type: 'single',
+    options: [
+      { label: 'Menos de $300',  emoji: '🪙' },
+      { label: '$300 – $700',    emoji: '💵' },
+      { label: '$700 – $1,500',  emoji: '💳' },
+      { label: 'Más de $1,500',  emoji: '💎' }
+    ]
+  },
+  {
+    id: 'canal', text: '¿Dónde compras ropa normalmente?', type: 'single',
+    options: [
+      { label: 'Tienda física',        emoji: '🏪' },
+      { label: 'Tienda en línea',      emoji: '🌐' },
+      { label: 'Ambas por igual',      emoji: '🔄' },
+      { label: 'Mercados / 2da mano',  emoji: '♻️' }
+    ]
+  },
+  {
+    id: 'prioridad', text: '¿Qué es lo más importante al elegir una prenda?', type: 'single',
+    options: [
+      { label: 'Precio',           emoji: '🏷️' },
+      { label: 'Calidad / Material', emoji: '✅' },
+      { label: 'Estilo / Tendencia',emoji: '✨' },
+      { label: 'Marca',            emoji: '🏅' }
+    ]
+  },
+  {
+    id: 'recomienda', text: 'Déjanos tu recomendación de cómo te pareció nuestra tienda y servicio', type: 'scale'
+  }
+];
+
+const BAR_COLORS = ['#14532d','#16a34a','#22c55e','#4ade80','#86efac','#bbf7d0','#dcfce7','#f0fdf4'];
+
+let answers = {};
+let current = 0;
+let allResponses = [];
+try { allResponses = JSON.parse(localStorage.getItem('ropa_responses') || '[]'); } catch(e){ allResponses = []; }
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  const pct = Math.round(((current + 1) / QUESTIONS.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Pregunta ${current + 1} de ${QUESTIONS.length}`;
+  document.getElementById('btn-back').disabled = current === 0;
+  document.getElementById('btn-next').textContent = current === QUESTIONS.length - 1 ? 'Ver resultados ✓' : 'Siguiente →';
+
+  let html = `<div class="q-label">✦ Pregunta ${current + 1} de ${QUESTIONS.length}</div>
+              <div class="q-text">${q.text}</div>`;
+
+  if (q.type === 'text') {
+    const val = answers[q.id] || '';
+    html += `<input class="text-input" type="text" id="text-input-${q.id}" placeholder="${q.placeholder}" value="${val}" oninput="typeText('${q.id}',this.value)" />`;
+  } else if (q.type === 'single') {
+    html += `<div class="options-grid">`;
+    q.options.forEach(opt => {
+      const sel = answers[q.id] === opt.label ? 'selected' : '';
+      html += `<button class="opt-btn ${sel}" onclick="selectOpt('${q.id}','${esc(opt.label)}',this)">
+        <span class="opt-emoji">${opt.emoji}</span> ${opt.label}
+      </button>`;
+    });
+    html += `</div>`;
+  } else {
+    const cur = answers[q.id] || 0;
+    html += `<div class="star-wrap" id="star-wrap-${q.id}">`;
+    for (let i = 1; i <= 5; i++) {
+      const lit = i <= cur ? 'lit' : '';
+      html += `<button class="star-btn ${lit}" data-val="${i}" onclick="selectStar('${q.id}',${i})" onmouseenter="hoverStars('${q.id}',${i})" onmouseleave="resetStars('${q.id}')">&#9733;</button>`;
+    }
+    html += `</div><div class="scale-labels"><span>P\u00e9simo</span><span>Excelente</span></div>`;
+  }
+
+  const container = document.getElementById('question-container');
+  container.innerHTML = html;
+  container.className = 'question-card';
+  void container.offsetWidth;
+  checkNext();
+}
+
+function esc(s){ return s.replace(/'/g,"\\'"); }
+
+function typeText(id, val) {
+  answers[id] = val.trim();
+  checkNext();
+}
+
+function selectOpt(id, val, btn) {
+  answers[id] = val;
+  btn.closest('.options-grid').querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  checkNext();
+}
+
+function selectScale(id, val, btn) {
+  answers[id] = val;
+  btn.closest('.scale-wrap').querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  checkNext();
+}
+
+function selectStar(id, val) {
+  answers[id] = val;
+  const wrap = document.getElementById('star-wrap-' + id);
+  if (!wrap) return;
+  wrap.querySelectorAll('.star-btn').forEach(b => {
+    const v = parseInt(b.dataset.val);
+    b.classList.toggle('lit', v <= val);
+    b.classList.remove('hover');
+  });
+  checkNext();
+}
+
+function hoverStars(id, val) {
+  const wrap = document.getElementById('star-wrap-' + id);
+  if (!wrap) return;
+  wrap.querySelectorAll('.star-btn').forEach(b => {
+    const v = parseInt(b.dataset.val);
+    b.classList.toggle('hover', v <= val);
+  });
+}
+
+function resetStars(id) {
+  const wrap = document.getElementById('star-wrap-' + id);
+  if (!wrap) return;
+  const selected = answers[id] || 0;
+  wrap.querySelectorAll('.star-btn').forEach(b => {
+    b.classList.remove('hover');
+    b.classList.toggle('lit', parseInt(b.dataset.val) <= selected);
+  });
+}
+
+function checkNext() {
+  document.getElementById('btn-next').disabled = answers[QUESTIONS[current].id] === undefined;
+}
+
+function goNext() {
+  if (current < QUESTIONS.length - 1) { current++; renderQuestion(); }
+  else { submitSurvey(); }
+}
+
+function goBack() {
+  if (current > 0) { current--; renderQuestion(); }
+}
+
+function submitSurvey() {
+  allResponses.push({ ...answers });
+  try { localStorage.setItem('ropa_responses', JSON.stringify(allResponses)); } catch(e) {}
+  showResults();
+}
+
+function showResults() {
+  document.getElementById('survey-view').style.display = 'none';
+  document.getElementById('results-view').style.display = 'block';
+  document.getElementById('total-label').textContent =
+    `${allResponses.length} respuesta${allResponses.length !== 1 ? 's' : ''} registrada${allResponses.length !== 1 ? 's' : ''}`;
+  buildResults();
+}
+
+function buildResults() {
+  const c = document.getElementById('results-container');
+  c.innerHTML = '';
+
+  const total = allResponses.length;
+  const lastName = answers.nombre || (allResponses.length > 0 ? allResponses[allResponses.length-1].nombre : '');
+
+  // Tarjeta de bienvenida con nombre
+  if (lastName) {
+    const greet = document.createElement('div');
+    greet.style.cssText = 'display:flex;align-items:center;gap:14px;background:var(--green-bg);border:1px solid var(--card-border);border-radius:16px;padding:14px 18px;margin-bottom:1.4rem;';
+    greet.innerHTML = `
+      <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--green-dark),var(--green-mid));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">👤</div>
+      <div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;">Encuesta respondida por</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--text-dark);">${lastName}</div>
+      </div>
+    `;
+    c.appendChild(greet);
+  }
+  const topEstilo = getMostCommon('estilo') || '—';
+  const topCanal  = getMostCommon('canal')  || '—';
+  const avgRec = total > 0
+    ? (allResponses.reduce((s,r) => s + (r.recomienda || 0), 0) / total).toFixed(1)
+    : '—';
+
+  // Summary cards
+  const sumDiv = document.createElement('div');
+  sumDiv.className = 'summary-grid';
+  sumDiv.innerHTML = `
+    <div class="summary-card"><div class="s-val">${total}</div><div class="s-label">Respuestas totales</div></div>
+    <div class="summary-card"><div class="s-val">${avgRec}<span style="font-size:16px">/5</span></div><div class="s-label">Recomendación promedio</div></div>
+    <div class="summary-card"><div class="s-val" style="font-size:16px;padding-top:6px">${topEstilo}</div><div class="s-label">Estilo más popular</div></div>
+    <div class="summary-card"><div class="s-val" style="font-size:16px;padding-top:6px">${topCanal}</div><div class="s-label">Canal favorito</div></div>
+  `;
+  c.appendChild(sumDiv);
+
+  // Bar charts for single questions
+  const singleQs = QUESTIONS.filter(q => q.type === 'single');
+  singleQs.forEach(q => {
+    const counts = {};
+    q.options.forEach(o => counts[o.label] = 0);
+    allResponses.forEach(r => { if (r[q.id]) counts[r[q.id]] = (counts[r[q.id]] || 0) + 1; });
+    const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+    const qtotal = sorted.reduce((s,[,n]) => s+n, 0);
+
+    const block = document.createElement('div');
+    block.className = 'chart-block';
+    let html = `<div class="chart-block-title">📌 ${q.text}</div>`;
+    sorted.forEach(([label, count], i) => {
+      const pct = qtotal > 0 ? Math.round((count/qtotal)*100) : 0;
+      html += `<div class="bar-row">
+        <div class="bar-label">${label}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:0%;background:${BAR_COLORS[i%BAR_COLORS.length]}" data-target="${pct}">
+            <span>${pct}%</span>
+          </div>
+        </div>
+        <div class="bar-count">${count}</div>
+      </div>`;
+    });
+    block.innerHTML = html;
+    c.appendChild(block);
+
+    const hr = document.createElement('hr');
+    hr.className = 'divider';
+    c.appendChild(hr);
+  });
+
+  // Donut chart for recomienda
+  const scaleBlock = document.createElement('div');
+  scaleBlock.className = 'chart-block';
+  scaleBlock.innerHTML = `<div class="chart-block-title">⭐ Probabilidad de recomendación (1–5)</div>
+    <div class="canvas-wrap"><canvas id="scaleChart" role="img" aria-label="Gráfica de recomendación"></canvas></div>`;
+  c.appendChild(scaleBlock);
+
+  // animate bars then render chart
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(el => {
+      el.style.width = el.dataset.target + '%';
+    });
+    const scaleCounts = [0,0,0,0,0];
+    allResponses.forEach(r => { if (r.recomienda >= 1 && r.recomienda <= 5) scaleCounts[r.recomienda-1]++; });
+    const ctx = document.getElementById('scaleChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['1 — Poco','2','3','4','5 — Mucho'],
+          datasets: [{
+            data: scaleCounts,
+            backgroundColor: ['#dcfce7','#86efac','#4ade80','#16a34a','#14532d'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right', labels: { font: { size: 12, family: 'DM Sans' }, padding: 14 } }
+          },
+          cutout: '65%'
+        }
+      });
+    }
+  }, 150);
+}
+
+function getMostCommon(field) {
+  const counts = {};
+  allResponses.forEach(r => { if (r[field]) counts[r[field]] = (counts[r[field]]||0)+1; });
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0]?.[0];
+}
+
+function restart() {
+  answers = {};
+  current = 0;
+  document.getElementById('results-view').style.display = 'none';
+  document.getElementById('historial-view').style.display = 'none';
+  document.getElementById('survey-view').style.display = 'block';
+  renderQuestion();
+}
+
+let historialAbierto = false;
+function toggleHistorial() {
+  historialAbierto = !historialAbierto;
+  const hv = document.getElementById('historial-view');
+  hv.style.display = historialAbierto ? 'block' : 'none';
+  if (historialAbierto) buildHistorial();
+}
+
+function buildHistorial() {
+  const lista = document.getElementById('historial-lista');
+  const countEl = document.getElementById('historial-count');
+  lista.innerHTML = '';
+  countEl.textContent = `${allResponses.length} persona${allResponses.length !== 1 ? 's han' : ' ha'} respondido`;
+
+  if (allResponses.length === 0) {
+    lista.innerHTML = '<div class="empty-historial">🙈 Aún no hay encuestas registradas.</div>';
+    return;
+  }
+
+  const labelMap = {
+    nombre: 'Nombre', genero: 'Género', edad: 'Edad', frecuencia: 'Frecuencia de compra',
+    estilo: 'Estilo preferido', presupuesto: 'Presupuesto por prenda',
+    canal: 'Canal de compra', prioridad: 'Lo más importante', recomienda: 'Calificación'
+  };
+
+  allResponses.forEach((r, idx) => {
+    const nombre = r.nombre || `Participante ${idx + 1}`;
+    const inicial = nombre.charAt(0).toUpperCase();
+    const estrellas = r.recomienda ? '★'.repeat(r.recomienda) + '☆'.repeat(5 - r.recomienda) : '—';
+    const genero = r.genero || '—';
+
+    const card = document.createElement('div');
+    card.className = 'persona-card';
+    card.id = `pcard-${idx}`;
+
+    let detalles = '';
+    Object.entries(labelMap).forEach(([key, label]) => {
+      if (key === 'nombre') return;
+      const val = r[key];
+      if (!val) return;
+      if (key === 'recomienda') {
+        detalles += `<div class="detalle-item"><span class="detalle-label">${label}</span><span class="stars-display">${'★'.repeat(val)}${'☆'.repeat(5-val)}</span></div>`;
+      } else {
+        detalles += `<div class="detalle-item"><span class="detalle-label">${label}</span><span class="detalle-val">${val}</span></div>`;
+      }
+    });
+
+    card.innerHTML = `
+      <div class="persona-header" onclick="toggleCard(${idx})">
+        <div class="persona-avatar">${inicial}</div>
+        <div>
+          <div class="persona-nombre">${nombre}</div>
+          <div class="persona-sub">${genero} · ⭐ ${estrellas}</div>
+        </div>
+        <div class="persona-toggle">⌄</div>
+      </div>
+      <div class="persona-detalle">${detalles}</div>
+    `;
+    lista.appendChild(card);
+  });
+}
+
+function toggleCard(idx) {
+  const card = document.getElementById(`pcard-${idx}`);
+  card.classList.toggle('open');
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
